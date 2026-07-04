@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1B5E20">
+<title>Green Depot 回收預約</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#f0f2f0;max-width:420px;margin:0 auto;min-height:100vh;overflow-x:hidden}
+.header{background:linear-gradient(135deg,#1B5E20 0%,#2E7D32 50%,#388E3C 100%);padding:24px 20px 20px;position:relative;overflow:hidden;border-radius:0 0 24px 24px}
+.header::before{content:'';position:absolute;top:-50%;right:-30%;width:200px;height:200px;background:rgba(255,255,255,0.08);border-radius:50%}
+.header::after{content:'';position:absolute;bottom:-30%;left:-20%;width:150px;height:150px;background:rgba(255,255,255,0.05);border-radius:50%}
+.logo-row{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
+.recycle-icon{width:40px;height:40px;position:relative}
+.recycle-icon svg{width:100%;height:100%}
+.app-title{color:#fff;font-size:22px;font-weight:700;letter-spacing:1px}
+.app-subtitle{color:rgba(255,255,255,0.85);font-size:13px;margin-top:2px;letter-spacing:0.5px}
+.quota-bar{background:rgba(0,0,0,0.2);border-radius:20px;padding:8px 16px;margin-top:14px;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1;backdrop-filter:blur(4px)}
+.quota-label{color:rgba(255,255,255,0.9);font-size:13px}
+.quota-value{color:#C8E6C9;font-size:15px;font-weight:700}
+.main{padding:16px 16px 100px}
+.gender-section{margin-bottom:18px}
+.section-label{font-size:14px;color:#555;margin-bottom:8px;font-weight:600}
+.gender-row{display:flex;gap:10px}
+.gender-btn{flex:1;padding:14px;border:2px solid #ddd;border-radius:14px;background:#fff;text-align:center;font-size:16px;cursor:pointer;transition:all 0.25s;user-select:none}
+.gender-btn:active{transform:scale(0.97)}
+.gender-btn.active{border-color:#2E7D32;background:#E8F5E9;color:#1B5E20;font-weight:700;box-shadow:0 0 0 3px rgba(46,125,50,0.15)}
+.gender-btn .g-icon{font-size:28px;display:block;margin-bottom:4px}
+.gender-btn .g-label{font-size:13px;color:#666}
+.gender-btn.active .g-label{color:#1B5E20}
+.input-group{margin-bottom:14px;position:relative}
+.input-group label{display:block;font-size:13px;color:#555;margin-bottom:5px;font-weight:600}
+.input-wrapper{position:relative}
+.input-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:18px;color:#999;z-index:2;pointer-events:none}
+.input-wrapper input,.input-wrapper select{width:100%;padding:14px 14px 14px 42px;border:2px solid #ddd;border-radius:12px;font-size:15px;background:#fff;transition:border-color 0.25s,box-shadow 0.25s;outline:none;appearance:none;-webkit-appearance:none}
+.input-wrapper select{padding-right:36px;cursor:pointer}
+.input-wrapper select::-ms-expand{display:none}
+.select-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#999;font-size:14px}
+.input-wrapper input:focus,.input-wrapper select:focus{border-color:#2E7D32;box-shadow:0 0 0 3px rgba(46,125,50,0.12)}
+.submit-btn{width:100%;padding:16px;background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;border:none;border-radius:14px;font-size:17px;font-weight:700;cursor:pointer;display:flex;justify-content:space-between;align-items:center;margin-top:8px;box-shadow:0 4px 15px rgba(27,94,32,0.35);transition:transform 0.2s,box-shadow 0.2s;user-select:none}
+.submit-btn:active{transform:scale(0.98);box-shadow:0 2px 8px rgba(27,94,32,0.3)}
+.submit-btn:disabled{opacity:0.6;cursor:not-allowed;transform:none}
+.btn-text{flex:1;text-align:center}
+.btn-arrow{font-size:22px;opacity:0.8}
+.notice{background:#fff;border-radius:14px;padding:16px 18px;margin-top:18px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.notice-title{font-size:14px;font-weight:700;color:#333;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.notice-list{list-style:none}
+.notice-list li{padding:6px 0;font-size:13px;color:#666;display:flex;align-items:flex-start;gap:8px;line-height:1.5}
+.notice-num{width:22px;height:22px;background:linear-gradient(135deg,#2E7D32,#388E3C);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px}
+.result-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.6);display:none;justify-content:center;align-items:center;z-index:1000;padding:20px;backdrop-filter:blur(4px)}
+.result-overlay.show{display:flex}
+.result-box{background:#fff;border-radius:20px;padding:30px 24px;text-align:center;max-width:360px;width:100%;animation:zoomIn 0.35s ease;box-shadow:0 20px 60px rgba(0,0,0,0.3)}
+@keyframes zoomIn{from{transform:scale(0.7);opacity:0}to{transform:scale(1);opacity:1}}
+.result-icon{font-size:56px;margin-bottom:12px}
+.result-title{font-size:20px;font-weight:700;margin-bottom:8px;color:#333}
+.result-msg{font-size:14px;color:#666;line-height:1.6;margin-bottom:18px}
+.result-btn{padding:12px 40px;background:linear-gradient(135deg,#1B5E20,#2E7D32);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 3px 10px rgba(27,94,32,0.3)}
+.result-btn:active{transform:scale(0.97)}
+.spinner{width:60px;height:60px;border:5px solid #E8F5E9;border-top-color:#2E7D32;border-radius:50%;animation:spin 1s linear infinite;margin:0 auto 16px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.draw-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.7);display:none;justify-content:center;align-items:center;z-index:1000;backdrop-filter:blur(6px)}
+.draw-overlay.show{display:flex}
+.draw-box{background:#fff;border-radius:20px;padding:30px;text-align:center;max-width:340px;width:100%}
+.draw-number{font-size:72px;font-weight:900;color:#1B5E20;animation:drawSpin 2s ease-out;font-family:'Courier New',monospace}
+@keyframes drawSpin{0%{transform:rotateX(0deg) scale(0.5);opacity:0}50%{transform:rotateX(720deg) scale(1.1)}100%{transform:rotateX(1440deg) scale(1);opacity:1}}
+.draw-label{font-size:14px;color:#999;margin-top:8px;letter-spacing:2px}
+.admin-btn{position:fixed;bottom:16px;right:16px;width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#455A64,#607D8B);color:#fff;border:none;font-size:20px;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,0.25);z-index:50;display:flex;align-items:center;justify-content:center;transition:transform 0.2s}
+.admin-btn:active{transform:scale(0.92)}
+.admin-panel{position:fixed;top:0;left:0;right:0;bottom:0;background:#f5f5f5;z-index:2000;display:none;overflow-y:auto;max-width:420px;margin:0 auto}
+.admin-panel.show{display:block}
+.admin-header{background:linear-gradient(135deg,#37474F,#455A64);color:#fff;padding:18px 20px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.admin-header h2{font-size:18px}
+.close-admin{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.15);border:none;color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.admin-body{padding:16px}
+.admin-card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,0.06)}
+.admin-card h3{font-size:15px;color:#333;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.admin-input{width:100%;padding:10px 14px;border:2px solid #e0e0e0;border-radius:10px;font-size:14px;margin-bottom:10px;outline:none;transition:border-color 0.2s}
+.admin-input:focus{border-color:#2E7D32}
+.admin-row{display:flex;gap:10px;margin-bottom:10px}
+.admin-row .admin-input{margin-bottom:0}
+.admin-btn-group{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.btn-sm{padding:10px 16px;border:none;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:transform 0.15s;flex:1;min-width:80px}
+.btn-sm:active{transform:scale(0.96)}
+.btn-green{background:linear-gradient(135deg,#2E7D32,#388E3C);color:#fff}
+.btn-red{background:linear-gradient(135deg,#c62828,#d32f2f);color:#fff}
+.btn-blue{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff}
+.btn-orange{background:linear-gradient(135deg,#E65100,#F57C00);color:#fff}
+.data-table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.data-table th{background:#E8F5E9;color:#1B5E20;padding:8px 6px;text-align:left;font-weight:600;position:sticky;top:0}
+.data-table td{padding:7px 6px;border-bottom:1px solid #eee;color:#444}
+.data-table tr:active{background:#f0f0f0}
+.empty-state{text-align:center;padding:40px 20px;color:#999}
+.empty-state .empty-icon{font-size:48px;margin-bottom:10px}
+.empty-state p{font-size:14px}
+.toast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.8);color:#fff;padding:12px 24px;border-radius:10px;font-size:14px;z-index:3000;display:none;white-space:nowrap;backdrop-filter:blur(4px)}
+.toast.show{display:block;animation:fadeIn 0.3s}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-row">
+    <div class="recycle-icon">
+      <svg viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="3"/>
+        <path d="M50 15 L60 40 L55 40 L68 62 L60 62 L72 85 L50 68 L28 85 L40 62 L32 62 L45 40 L40 40 Z" fill="rgba(255,255,255,0.9)" opacity="0.9"/>
+        <text x="50" y="95" text-anchor="middle" font-size="10" fill="rgba(255,255,255,0.6)">♻</text>
+      </svg>
+    </div>
+    <div>
+      <div class="app-title">Green Depot</div>
+      <div class="app-subtitle">齊齊減廢回收</div>
+    </div>
+  </div>
+  <div class="quota-bar">
+    <span class="quota-label">📋 本期名額</span>
+    <span class="quota-value" id="quotaDisplay">50 個</span>
+  </div>
+</div>
+
+<div class="main">
+  <div class="gender-section">
+    <div class="section-label">稱呼</div>
+    <div class="gender-row">
+      <div class="gender-btn active" data-gender="先生" onclick="selectGender(this)">
+        <span class="g-icon">👨</span>
+        <span class="g-label">先生</span>
+      </div>
+      <div class="gender-btn" data-gender="女士" onclick="selectGender(this)">
+        <span class="g-icon">👩</span>
+        <span class="g-label">女士</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="input-group">
+    <label>中文姓名</label>
+    <div class="input-wrapper">
+      <span class="input-icon">👤</span>
+      <input type="text" id="nameInput" placeholder="請輸入中文姓名" maxlength="20">
+    </div>
+  </div>
+
+  <div class="input-group">
+    <label>聯絡電話</label>
+    <div class="input-wrapper">
+      <span class="input-icon">📱</span>
+      <input type="tel" id="phoneInput" placeholder="請輸入聯絡電話" maxlength="15" inputmode="numeric">
+    </div>
+  </div>
+
+  <div class="input-group">
+    <label>回收時段</label>
+    <div class="input-wrapper">
+      <span class="input-icon">⏰</span>
+      <select id="slotSelect">
+        <option value="">請選擇時段</option>
+        <option value="1">時段一：09:00 - 11:00</option>
+        <option value="2">時段二：11:00 - 13:00</option>
+        <option value="3">時段三：14:00 - 16:00</option>
+      </select>
+      <span class="select-arrow">▼</span>
+    </div>
+  </div>
+
+  <button class="submit-btn" id="submitBtn" onclick="handleSubmit()">
+    <span class="btn-text">🎯 立即抽籤預約</span>
+    <span class="btn-arrow">→</span>
+  </button>
+
+  <div class="notice">
+    <div class="notice-title">📌 注意事項</div>
+    <ul class="notice-list">
+      <li><span class="notice-num">1</span><span>每位住戶每期只可預約一次，請確認資料正確</span></li>
+      <li><span class="notice-num">2</span><span>請按時到達指定回收點，逾期名額將自動釋放</span></li>
+      <li><span class="notice-num">3</span><span>成功預約後請保存確認編號，作為到場憑證</span></li>
+      <li><span class="notice-num">4</span><span>如有查詢，請致電 1234 5678 聯絡我們</span></li>
+    </ul>
+  </div>
+</div>
+
+<button class="admin-btn" onclick="showAdminLogin()">⚙️</button>
+
+<!-- 抽籤動畫 overlay -->
+<div class="draw-overlay" id="drawOverlay">
+  <div class="draw-box">
+    <div class="spinner" id="drawSpinner"></div>
+    <div class="draw-number" id="drawNumber" style="display:none"></div>
+    <div class="draw-label" id="drawLabel">抽籤中...</div>
+  </div>
+</div>
+
+<!-- 結果彈窗 -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-box">
+    <div class="result-icon" id="resultIcon">🎉</div>
+    <div class="result-title" id="resultTitle">恭喜中籤！</div>
+    <div class="result-msg" id="resultMsg"></div>
+    <button class="result-btn" onclick="closeResult()">確定</button>
+  </div>
+</div>
+
+<!-- 管理後台 -->
+<div class="admin-panel" id="adminPanel">
+  <div class="admin-header">
+    <h2>⚙️ 管理後台</h2>
+    <button class="close-admin" onclick="closeAdmin()">✕</button>
+  </div>
+  <div class="admin-body" id="adminBody">
+    <!-- 登入頁 -->
+    <div id="adminLogin" class="admin-card">
+      <h3>🔐 管理員登入</h3>
+      <input class="admin-input" type="password" id="adminPass" placeholder="請輸入管理密碼" onkeydown="if(event.key==='Enter')adminLogin()">
+      <button class="btn-sm btn-green" style="width:100%" onclick="adminLogin()">登入</button>
+    </div>
+    <div id="adminContent" style="display:none"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ============ 資料存儲 ============
+const STORAGE_KEY = 'green_depot_data';
+const PASSWORD = 'admin2025';
+
+function getData() {
+  try {
+    const d = localStorage.getItem(STORAGE_KEY);
+    return d ? JSON.parse(d) : null;
+  } catch(e) { return null; }
+}
+
+function saveData(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+function initData() {
+  if (!getData()) {
+    saveData({
+      quota: 50,
+      vouchers: 10,
+      slots: { 1: 20, 2: 15, 3: 15 },
+      reservations: [],
+      drawLog: [],
+      nextId: 1
+    });
+  }
+}
+
+function getReservations() {
+  const d = getData();
+  return d ? d.reservations : [];
+}
+
+function getSlotLimit(slot) {
+  const d = getData();
+  return d ? (d.slots[slot] || 0) : 0;
+}
+
+function getSlotCount(slot) {
+  return getReservations().filter(r => r.slot === slot && r.status === 'confirmed').length;
+}
+
+// ============ 界面互動 ============
+function selectGender(btn) {
+  document.querySelectorAll('.gender-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function getSelectedGender() {
+  const active = document.querySelector('.gender-btn.active');
+  return active ? active.dataset.gender : '先生';
+}
+
+function showToast(msg, duration = 2000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ============ 抽籤邏輯 ============
+function weightedDraw() {
+  const data = getData();
+  const reservations = data.reservations.filter(r => r.status === 'confirmed');
+  const log = data.drawLog || [];
+  
+  // 動態權重：首次均等 → 成功後降權 → 連續未中升權
+  const weights = {};
+  reservations.forEach(r => {
+    const history = log.filter(l => l.phone === r.phone);
+    let w = 100; // 基礎權重
+    const successCount = history.filter(l => l.won).length;
+    const failCount = history.filter(l => !l.won).length;
+    
+    // 成功後降權
+    w = w * Math.pow(0.7, successCount);
+    // 連續未中升權
+    w = w * Math.pow(1.3, failCount);
+    
+    weights[r.id] = Math.max(w, 10);
+  });
+  
+  if (Object.keys(weights).length === 0) return null;
+  
+  const total = Object.values(weights).reduce((a, b) => a + b, 0);
+  let rand = Math.random() * total;
+  
+  for (const [id, w] of Object.entries(weights)) {
+    rand -= w;
+    if (rand <= 0) return parseInt(id);
+  }
+  
+  return parseInt(Object.keys(weights)[0]);
+}
+
+// ============ 提交處理 ============
+function handleSubmit() {
+  const name = document.getElementById('nameInput').value.trim();
+  const phone = document.getElementById('phoneInput').value.trim();
+  const slot = document.getElementById('slotSelect').value;
+  const gender = getSelectedGender();
+  
+  // 驗證
+  if (!name) { showToast('請輸入中文姓名'); return; }
+  if (!/^[\u4e00-\u9fff]{2,10}$/.test(name)) { showToast('請輸入有效的中文姓名'); return; }
+  if (!phone) { showToast('請輸入聯絡電話'); return; }
+  if (!/^[0-9\-\+\s]{6,15}$/.test(phone)) { showToast('請輸入有效的電話號碼'); return; }
+  if (!slot) { showToast('請選擇回收時段'); return; }
+  
+  // 檢查是否已預約
+  const existing = getReservations().find(r => r.phone === phone && r.status === 'confirmed');
+  if (existing) { showToast('此電話已預約過，請勿重複'); return; }
+  
+  // 檢查時段名額
+  if (getSlotCount(slot) >= getSlotLimit(slot)) {
+    showResult('full', gender, name);
+    return;
+  }
+  
+  // 檢查總名額
+  const data = getData();
+  const confirmedCount = getReservations().filter(r => r.status === 'confirmed').length;
+  if (confirmedCount >= data.quota) {
+    showResult('quota_full', gender, name);
+    return;
+  }
+  
+  // 開始抽籤動畫
+  startDraw(name, phone, slot, gender);
+}
+
+function startDraw(name, phone, slot, gender) {
+  const overlay = document.getElementById('drawOverlay');
+  const spinner = document.getElementById('drawSpinner');
+  const number = document.getElementById('drawNumber');
+  const label = document.getElementById('drawLabel');
+  
+  spinner.style.display = 'block';
+  number.style.display = 'none';
+  label.textContent = '抽籤中...';
+  overlay.classList.add('show');
+  
+  // 2秒動畫
+  const startTime = Date.now();
+  const duration = 2000;
+  const interval = setInterval(() => {
+    const elapsed = Date.now() - startTime;
+    if (elapsed < duration) {
+      // 快速切換數字效果
+      const tempNum = Math.floor(Math.random() * 9999).toString().padStart(4, '0');
+      number.textContent = tempNum;
+      if (number.style.display === 'none') {
+        number.style.display = 'block';
+      }
+    } else {
+      clearInterval(interval);
+      // 執行真正抽籤
+      doDraw(name, phone, slot, gender);
+    }
+  }, 50);
+}
+
+function doDraw(name, phone, slot, gender) {
+  const data = getData();
+  const id = data.nextId++;
+  
+  // 新增預約記錄
+  const reservation = {
+    id: id,
+    name: name,
+    phone: phone,
+    slot: slot,
+    gender: gender,
+    status: 'pending',
+    createdAt: new Date().toISOString()
+  };
+  
+  data.reservations.push(reservation);
+  saveData(data);
+  
+  // 抽籤
+  const winnerId = weightedDraw();
+  const won = (winnerId === id);
+  
+  // 記錄抽籤日誌
+  data.drawLog.push({
+    id: id,
+    phone: phone,
+    won: won,
+    timestamp: new Date().toISOString()
+  });
+  
+  if (won) {
+    // 中籤 → 確認預約
+    const idx = data.reservations.findIndex(r => r.id === id);
+    data.reservations[idx].status = 'confirmed';
+    data.reservations[idx].confirmedAt = new Date().toISOString();
+    saveData(data);
+  } else {
+    // 未中籤 → 保留記錄但標記失敗
+    const idx = data.reservations.findIndex(r => r.id === id);
+    data.reservations[idx].status = 'lost';
+    saveData(data);
+  }
+  
+  // 顯示結果
+  const spinner = document.getElementById('drawSpinner');
+  const number = document.getElementById('drawNumber');
+  const label = document.getElementById('drawLabel');
+  
+  spinner.style.display = 'none';
+  number.style.display = 'block';
+  number.textContent = won ? '★ 中籤 ★' : '未中籤';
+  number.style.color = won ? '#1B5E20' : '#999';
+  label.textContent = won ? '恭喜中籤！' : '今期未能中籤';
+  
+  setTimeout(() => {
+    document.getElementById('drawOverlay').classList.remove('show');
+    if (won) {
+      showResult('success', gender, name, slot);
+    } else {
+      showResult('lost', gender, name);
+    }
+  }, 1500);
+}
+
+// ============ 結果彈窗 ============
+function showResult(type, gender, name, slot) {
+  const overlay = document.getElementById('resultOverlay');
+  const icon = document.getElementById('resultIcon');
+  const title = document.getElementById('resultTitle');
+  const msg = document.getElementById('resultMsg');
+  
+  const slotNames = { '1': '09:00-11:00', '2': '11:00-13:00', '3': '14:00-16:00' };
+  
+  switch(type) {
+    case 'success':
+      icon.textContent = '🎉';
+      title.textContent = `${gender} ${name}，恭喜中籤！`;
+      const confirmNo = 'GD' + Date.now().toString().slice(-6);
+      msg.innerHTML = `您已成功預約回收服務<br>時段：${slotNames[slot]}<br>確認編號：<b>${confirmNo}</b><br><br>請按時到達回收點，出示此編號`;
+      break;
+    case 'lost':
+      icon.textContent = '😔';
+      title.textContent = '今期未能中籤';
+      msg.innerHTML = `${gender} ${name}，很遺憾今期未能中籤<br><br>您的資料已保留，下期將獲得更高中籤機會<br>感謝您的參與！`;
+      break;
+    case 'full':
+      icon.textContent = '⏰';
+      title.textContent = '時段已滿';
+      msg.innerHTML = `您選擇的時段已達名額上限<br><br>請返回選擇其他時段，或等候下期名額`;
+      break;
+    case 'quota_full':
+      icon.textContent = '📋';
+      title.textContent = '本期名額已滿';
+      msg.innerHTML = '本期所有名額已預約完畢<br><br>請留意下一期開放時間，感謝支持回收！';
+      break;
+  }
+  
+  overlay.classList.add('show');
+}
+
+function closeResult() {
+  document.getElementById('resultOverlay').classList.remove('show');
+  // 清空表單
+  document.getElementById('nameInput').value = '';
+  document.getElementById('phoneInput').value = '';
+  document.getElementById('slotSelect').value = '';
+}
+
+// ============ 管理後台 ============
+function showAdminLogin() {
+  document.getElementById('adminPanel').classList.add('show');
+  document.getElementById('adminLogin').style.display = 'block';
+  document.getElementById('adminContent').style.display = 'none';
+  document.getElementById('adminPass').value = '';
+}
+
+function adminLogin() {
+  const pass = document.getElementById('adminPass').value;
+  if (pass !== PASSWORD) {
+    showToast('密碼錯誤！');
+    return;
+  }
+  document.getElementById('adminLogin').style.display = 'none';
+  document.getElementById('adminContent').style.display = 'block';
+  renderAdmin();
+}
+
+function closeAdmin() {
+  document.getElementById('adminPanel').classList.remove('show');
+}
+
+function renderAdmin() {
+  const data = getData();
+  const reservations = data.reservations;
+  const confirmed = reservations.filter(r => r.status === 'confirmed');
+  const pending = reservations.filter(r => r.status === 'pending');
+  const lost = reservations.filter(r => r.status === 'lost');
+  
+  const slotNames = { '1': '時段一 (09:00-11:00)', '2': '時段二 (11:00-13:00)', '3': '時段三 (14:00-16:00)' };
+  
+  let html = '';
+  
+  // 統計卡
+  html += `<div class="admin-card">
+    <h3>📊 本期統計</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center">
+      <div style="background:#E8F5E9;padding:10px;border-radius:10px">
+        <div style="font-size:22px;font-weight:700;color:#1B5E20">${confirmed.length}</div>
+        <div style="font-size:11px;color:#666">已確認</div>
+      </div>
+      <div style="background:#FFF3E0;padding:10px;border-radius:10px">
+        <div style="font-size:22px;font-weight:700;color:#E65100">${pending.length}</div>
+        <div style="font-size:11px;color:#666">待處理</div>
+      </div>
+      <div style="background:#FFEBEE;padding:10px;border-radius:10px">
+        <div style="font-size:22px;font-weight:700;color:#c62828">${lost.length}</div>
+        <div style="font-size:11px;color:#666">未中籤</div>
+      </div>
+    </div>
+  </div>`;
+  
+  // 設定卡
+  html += `<div class="admin-card">
+    <h3>⚙️ 系統設定</h3>
+    <div class="admin-input" style="margin-bottom:6px;background:#f5f5f5;font-size:12px;color:#666;padding:8px 12px;border:none">
+      本期名額（總數）
+    </div>
+    <input class="admin-input" type="number" id="setQuota" value="${data.quota}" min="1" max="500" placeholder="總名額">
+    
+    <div class="admin-input" style="margin-bottom:6px;background:#f5f5f5;font-size:12px;color:#666;padding:8px 12px;border:none">
+      禮券數量
+    </div>
+    <input class="admin-input" type="number" id="setVouchers" value="${data.vouchers}" min="0" max="100" placeholder="禮券數量">
+    
+    <div style="font-size:12px;color:#666;margin:10px 0 6px;background:#f5f5f5;padding:8px 12px;border-radius:6px">
+      各時段名額分配
+    </div>
+    <div class="admin-row">
+      <input class="admin-input" type="number" id="setSlot1" value="${data.slots[1]}" min="0" max="200" placeholder="時段一">
+      <input class="admin-input" type="number" id="setSlot2" value="${data.slots[2]}" min="0" max="200" placeholder="時段二">
+      <input class="admin-input" type="number" id="setSlot3" value="${data.slots[3]}" min="0" max="200" placeholder="時段三">
+    </div>
+    <button class="btn-sm btn-green" style="width:100%;margin-top:8px" onclick="saveSettings()">💾 儲存設定</button>
+  </div>`;
+  
+  // 一鍵抽籤
+  html += `<div class="admin-card">
+    <h3>🎯 一鍵操作</h3>
+    <div class="admin-btn-group">
+      <button class="btn-sm btn-green" onclick="batchDraw()">🎲 一鍵抽籤</button>
+      <button class="btn-sm btn-blue" onclick="exportCSV()">📥 匯出 CSV</button>
+    </div>
+    <div class="admin-btn-group" style="margin-top:8px">
+      <button class="btn-sm btn-orange" onclick="confirmAll()">✅ 全部確認</button>
+      <button class="btn-sm btn-red" onclick="clearAll()">🗑️ 清除全部</button>
+    </div>
+  </div>`;
+  
+  // 預約列表
+  html += `<div class="admin-card">
+    <h3>📋 預約記錄 (${reservations.length})</h3>`;
+  
+  if (reservations.length === 0) {
+    html += `<div class="empty-state"><div class="empty-icon">📭</div><p>暫無預約記錄</p></div>`;
+  } else {
+    html += `<div style="overflow-x:auto"><table class="data-table">
+      <thead><tr>
+        <th>編號</th><th>姓名</th><th>電話</th><th>時段</th><th>狀態</th><th>操作</th>
+      </tr></thead><tbody>`;
+    
+    reservations.slice().reverse().forEach(r => {
+      const statusMap = { confirmed: '✅已確認', pending: '⏳待處理', lost: '❌未中籤' };
+      const statusColor = { confirmed: '#1B5E20', pending: '#E65100', lost: '#c62828' };
+      html += `<tr>
+        <td>${r.id}</td>
+        <td>${r.gender} ${r.name}</td>
+        <td>${r.phone}</td>
+        <td>${slotNames[r.slot] || r.slot}</td>
+        <td style="color:${statusColor[r.status]}">${statusMap[r.status]}</td>
+        <td>
+          ${r.status !== 'confirmed' ? `<span style="color:#2E7D32;cursor:pointer;font-size:11px" onclick="confirmOne(${r.id})">確認</span>` : ''}
+          ${r.status !== 'lost' ? `<span style="color:#c62828;cursor:pointer;font-size:11px;margin-left:6px" onclick="cancelOne(${r.id})">取消</span>` : ''}
+        </td>
+      </tr>`;
+    });
+    
+    html += `</tbody></table></div>`;
+  }
+  
+  html += `</div>`;
+  
+  document.getElementById('adminContent').innerHTML = html;
+  updateQuotaDisplay();
+}
+
+// ============ 管理操作 ============
+function saveSettings() {
+  const data = getData();
+  data.quota = parseInt(document.getElementById('setQuota').value) || 50;
+  data.vouchers = parseInt(document.getElementById('setVouchers').value) || 0;
+  data.slots[1] = parseInt(document.getElementById('setSlot1').value) || 0;
+  data.slots[2] = parseInt(document.getElementById('setSlot2').value) || 0;
+  data.slots[3] = parseInt(document.getElementById('setSlot3').value) || 0;
+  saveData(data);
+  updateQuotaDisplay();
+  showToast('設定已儲存！');
+}
+
+function updateQuotaDisplay() {
+  const data = getData();
+  document.getElementById('quotaDisplay').textContent = `${data.quota} 個`;
+}
+
+function batchDraw() {
+  if (!confirm('確定要執行一鍵抽籤？\n將對所有待處理預約進行抽籤')) return;
+  
+  const data = getData();
+  const pending = data.reservations.filter(r => r.status === 'pending');
+  
+  if (pending.length === 0) {
+    showToast('沒有待處理的預約');
+    return;
+  }
+  
+  // 簡化版：逐一抽籤
+  let wonCount = 0;
+  pending.forEach(r => {
+    const winnerId = weightedDraw();
+    const won = (winnerId === r.id);
+    
+    data.drawLog.push({
+      id: r.id,
+      phone: r.phone,
+      won: won,
+      timestamp: new Date().toISOString()
+    });
+    
+    const idx = data.reservations.findIndex(rr => rr.id === r.id);
+    if (won) {
+      data.reservations[idx].status = 'confirmed';
+      data.reservations[idx].confirmedAt = new Date().toISOString();
+      wonCount++;
+    } else {
+      data.reservations[idx].status = 'lost';
+    }
+  });
+  
+  saveData(data);
+  renderAdmin();
+  showToast(`抽籤完成！${wonCount} 人中籤`);
+}
+
+function confirmOne(id) {
+  const data = getData();
+  const idx = data.reservations.findIndex(r => r.id === id);
+  if (idx >= 0) {
+    data.reservations[idx].status = 'confirmed';
+    data.reservations[idx].confirmedAt = new Date().toISOString();
+    saveData(data);
+    renderAdmin();
+    showToast('已確認預約');
+  }
+}
+
+function cancelOne(id) {
+  if (!confirm('確定要取消此預約？')) return;
+  const data = getData();
+  const idx = data.reservations.findIndex(r => r.id === id);
+  if (idx >= 0) {
+    data.reservations[idx].status = 'cancelled';
+    saveData(data);
+    renderAdmin();
+    showToast('已取消預約');
+  }
+}
+
+function confirmAll() {
+  if (!confirm('確定要確認全部預約？')) return;
+  const data = getData();
+  data.reservations.forEach(r => {
+    if (r.status === 'pending' || r.status === 'lost') {
+      r.status = 'confirmed';
+      r.confirmedAt = new Date().toISOString();
+    }
+  });
+  saveData(data);
+  renderAdmin();
+  showToast('已全部確認');
+}
+
+function clearAll() {
+  if (!confirm('⚠️ 確定要清除全部數據？\n此操作不可復原！')) return;
+  if (!confirm('再次確認：清除後需要重新開始新一期，確定？')) return;
+  
+  localStorage.removeItem(STORAGE_KEY);
+  initData();
+  renderAdmin();
+  showToast('全部數據已清除，新一期已開始');
+}
+
+function exportCSV() {
+  const data = getData();
+  const reservations = data.reservations;
+  const slotNames = { '1': '09:00-11:00', '2': '11:00-13:00', '3': '14:00-16:00' };
+  const statusMap = { confirmed: '已確認', pending: '待處理', lost: '未中籤', cancelled: '已取消' };
+  
+  let csv = '\uFEFF編號,姓名,稱呼,電話,時段,狀態,預約時間\n';
+  reservations.forEach(r => {
+    csv += `${r.id},${r.name},${r.gender},${r.phone},${slotNames[r.slot] || r.slot},${statusMap[r.status] || r.status},${r.createdAt}\n`;
+  });
+  
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `green_depot_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('CSV 已匯出');
+}
+
+// ============ 初始化 ============
+initData();
+updateQuotaDisplay();
+
+// PWA Service Worker 註冊
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(err => console.log('SW registration failed:', err));
+}
+</script>
+
+</body>
+</html>
